@@ -1,0 +1,50 @@
+.plp {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.plp__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1.5rem;
+}
+
+.plp__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plp__grid > li {
+  display: flex;
+}
+
+.plp__grid > li > * {
+  flex: 1;
+}
+
+.plp__message {
+  color: #64748b;
+}
+
+@media (max-width: 60rem) {
+  .plp__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 45rem) {
+  .plp__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .plp__grid {
+    grid-template-columns: 1fr;
+  }
+}

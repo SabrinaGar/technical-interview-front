@@ -1,11 +1,18 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
+import Header from './components/Header'
+import ProductListPage from './pages/ProductListPage'
+import ProductDetailPage from './pages/ProductDetailPage'
 import './App.css'
 
 function App() {
   return (
-    <main>
-      <h1>Mobile Shop</h1>
-      <p>Mini-aplicación para comprar dispositivos móviles.</p>
-    </main>
+    <BrowserRouter>
+      <Header />
+      <Routes>
+        <Route path="/" element={<ProductListPage />} />
+        <Route path="/product/:id" element={<ProductDetailPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
