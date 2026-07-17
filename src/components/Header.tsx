@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router'
 import { useCart } from '../context/cart'
+import CartIcon from './CartIcon'
 
 export default function Header() {
   const { pathname } = useLocation()
@@ -9,7 +10,10 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-3">
       <div className="flex items-baseline gap-5">
-        <Link to="/" className="text-xl font-bold text-inherit no-underline">
+        <Link
+          to="/"
+          className="rounded text-xl font-bold text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
           Mobile Shop
         </Link>
         <nav aria-label="migas de pan">
@@ -27,8 +31,11 @@ export default function Header() {
           </ol>
         </nav>
       </div>
-      <span className="text-base" aria-label="artículos en la cesta">
-        🛒 <span className="font-semibold">{count}</span>
+      <span className="relative inline-flex" aria-label="artículos en la cesta">
+        <CartIcon />
+        <span className="absolute -top-1.5 -right-2 min-w-5 rounded-full bg-blue-600 px-1 text-center text-xs leading-5 font-semibold text-white">
+          {count}
+        </span>
       </span>
     </header>
   )

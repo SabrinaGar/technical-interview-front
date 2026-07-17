@@ -17,7 +17,7 @@ function OptionSelect({ label, options, value, onChange }: OptionSelectProps) {
     <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-slate-600">
       {label}
       <select
-        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800"
+        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       >
@@ -66,7 +66,7 @@ export default function ProductActions({ product }: { product: ProductDetail }) 
       </div>
       <button
         type="button"
-        className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+        className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60"
         onClick={handleAdd}
         disabled={status === 'adding'}
       >
