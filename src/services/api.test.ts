@@ -2,14 +2,17 @@ import { getProducts, getProductById, addToCart } from './api'
 
 const BASE_URL = 'https://itx-frontend-test.onrender.com'
 
-function okResponse(data) {
-  return { ok: true, status: 200, json: () => Promise.resolve(data) }
+const fetchMock = vi.fn()
+
+function okResponse(data: unknown): Response {
+  return { ok: true, status: 200, json: () => Promise.resolve(data) } as Response
 }
 
 describe('api', () => {
   beforeEach(() => {
     localStorage.clear()
-    vi.stubGlobal('fetch', vi.fn())
+    fetchMock.mockReset()
+    vi.stubGlobal('fetch', fetchMock)
   })
 
   afterEach(() => {
@@ -18,36 +21,36 @@ describe('api', () => {
 
   it('getProducts pide el listado al API', async () => {
     const products = [{ id: '1', brand: 'Acer', model: 'Iconia' }]
-    fetch.mockResolvedValue(okResponse(products))
+    fetchMock.mockResolvedValue(okResponse(products))
 
     await expect(getProducts()).resolves.toEqual(products)
-    expect(fetch).toHaveBeenCalledWith(`${BASE_URL}/api/product`, undefined)
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_URL}/api/product`, undefined)
   })
 
   it('getProducts sirve la segunda llamada desde caché sin tocar el API', async () => {
-    fetch.mockResolvedValue(okResponse([{ id: '1' }]))
+    fetchMock.mockResolvedValue(okResponse([{ id: '1' }]))
 
     await getProducts()
     await expect(getProducts()).resolves.toEqual([{ id: '1' }])
-    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('getProductById pide el detalle y lo cachea por id', async () => {
-    fetch.mockResolvedValue(okResponse({ id: 'abc', brand: 'Acer' }))
+    fetchMock.mockResolvedValue(okResponse({ id: 'abc', brand: 'Acer' }))
 
     await getProductById('abc')
     await getProductById('abc')
-    expect(fetch).toHaveBeenCalledTimes(1)
-    expect(fetch).toHaveBeenCalledWith(`${BASE_URL}/api/product/abc`, undefined)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_URL}/api/product/abc`, undefined)
   })
 
   it('addToCart hace POST con el producto y devuelve el contador', async () => {
-    fetch.mockResolvedValue(okResponse({ count: 3 }))
+    fetchMock.mockResolvedValue(okResponse({ count: 3 }))
 
     const result = await addToCart({ id: 'abc', colorCode: 1, storageCode: 2 })
 
     expect(result).toEqual({ count: 3 })
-    expect(fetch).toHaveBeenCalledWith(`${BASE_URL}/api/cart`, {
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_URL}/api/cart`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: 'abc', colorCode: 1, storageCode: 2 }),
@@ -55,15 +58,15 @@ describe('api', () => {
   })
 
   it('addToCart no se cachea: cada llamada llega al API', async () => {
-    fetch.mockResolvedValue(okResponse({ count: 1 }))
+    fetchMock.mockResolvedValue(okResponse({ count: 1 }))
 
     await addToCart({ id: 'abc', colorCode: 1, storageCode: 2 })
     await addToCart({ id: 'abc', colorCode: 1, storageCode: 2 })
-    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it('lanza un error si el API responde con fallo', async () => {
-    fetch.mockResolvedValue({ ok: false, status: 500, json: () => Promise.resolve({}) })
+    fetchMock.mockResolvedValue({ ok: false, status: 500 } as Response)
 
     await expect(getProducts()).rejects.toThrow('Error 500')
   })
