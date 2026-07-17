@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import { addToCart } from '../services/api'
+import type { ProductDetail, ProductOption } from '../types'
+
+type Status = 'idle' | 'adding' | 'added' | 'error'
+
+interface OptionSelectProps {
+  label: string
+  options: ProductOption[]
+  value: number | undefined
+  onChange: (code: number) => void
+}
+
+function OptionSelect({ label, options, value, onChange }: OptionSelectProps) {
+  return (
+    <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-slate-600">
+      {label}
+      <select
+        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800"
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+      >
+        {options.map((option) => (
+          <option key={option.code} value={option.code}>
+            {option.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+export default function ProductActions({ product }: { product: ProductDetail }) {
+  const { colors, storages } = product.options
+  // Selección por defecto: la primera opción disponible (requisito cuando
+  // solo existe una, y un valor inicial razonable en el resto de casos).
+  const [colorCode, setColorCode] = useState<number | undefined>(colors[0]?.code)
+  const [storageCode, setStorageCode] = useState<number | undefined>(storages[0]?.code)
+  const [status, setStatus] = useState<Status>('idle')
+
+  async function handleAdd() {
+    if (colorCode === undefined || storageCode === undefined) return
+    setStatus('adding')
+    try {
+      await addToCart({ id: product.id, colorCode, storageCode })
+      setStatus('added')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <h2 className="text-lg font-semibold">Opciones</h2>
+      <div className="mt-4 flex flex-col gap-4 sm:flex-row">
+        <OptionSelect
+          label="Almacenamiento"
+          options={storages}
+          value={storageCode}
+          onChange={setStorageCode}
+        />
+        <OptionSelect label="Color" options={colors} value={colorCode} onChange={setColorCode} />
+      </div>
+      <button
+        type="button"
+        className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+        onClick={handleAdd}
+        disabled={status === 'adding'}
+      >
+        {status === 'adding' ? 'Añadiendo…' : 'Añadir a la cesta'}
+      </button>
+      {status === 'added' && (
+        <p className="mt-3 text-sm text-green-700" role="status">
+          Producto añadido a la cesta.
+        </p>
+      )}
+      {status === 'error' && (
+        <p className="mt-3 text-sm text-red-600" role="alert">
+          No se pudo añadir el producto. Inténtalo de nuevo.
+        </p>
+      )}
+    </section>
+  )
+}
