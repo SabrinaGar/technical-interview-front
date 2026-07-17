@@ -16,6 +16,7 @@ export interface ProductDetail extends Product {
   ram: string
   os: string
   displayResolution: string
+  displaySize: string
   battery: string
   primaryCamera: string | string[]
   secondaryCmera: string | string[]
