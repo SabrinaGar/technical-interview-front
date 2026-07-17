@@ -1,33 +1,28 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { CartContext } from './cart'
-
-// El número de ítems lo devuelve el API al añadir y la prueba pide
-// persistirlo para mostrarlo en la cabecera en cualquier vista.
-const STORAGE_KEY = 'mobile-shop:cart-count'
+import { safeRead, safeWrite } from '../services/storage'
+import { CART_COUNT_STORAGE_KEY, CartContext } from './cart'
 
 function readStoredCount(): number {
-  try {
-    const parsed = Number(localStorage.getItem(STORAGE_KEY))
-    return Number.isInteger(parsed) && parsed > 0 ? parsed : 0
-  } catch {
-    return 0
-  }
+  const parsed = Number(safeRead(CART_COUNT_STORAGE_KEY))
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 0
 }
 
 export default function CartProvider({ children }: { children: ReactNode }) {
   const [count, setCount] = useState(readStoredCount)
 
-  const updateCount = useCallback((next: number) => {
-    setCount(next)
-    try {
-      localStorage.setItem(STORAGE_KEY, String(next))
-    } catch {
-      /* sin storage disponible, el contador vive solo en memoria */
-    }
+  // La prueba pide mostrar el nº de ítems añadidos en el header de cualquier
+  // vista y persistirlo. El API de la prueba responde siempre { count: 1 } por
+  // POST, así que tratamos la respuesta como incremento, no como total.
+  const addToCount = useCallback((delta: number) => {
+    setCount((current) => current + delta)
   }, [])
 
-  const value = useMemo(() => ({ count, updateCount }), [count, updateCount])
+  useEffect(() => {
+    safeWrite(CART_COUNT_STORAGE_KEY, String(count))
+  }, [count])
+
+  const value = useMemo(() => ({ count, addToCount }), [count, addToCount])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

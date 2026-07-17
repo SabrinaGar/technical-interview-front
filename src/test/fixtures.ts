@@ -1,4 +1,9 @@
-import type { ProductDetail } from '../types'
+import type { Product, ProductDetail } from '../types'
+
+export const productListFixture: Product[] = [
+  { id: '1', brand: 'Acer', model: 'Iconia Talk S', price: '170', imgUrl: 'img1.jpg' },
+  { id: '2', brand: 'Samsung', model: 'Galaxy S8', price: '750', imgUrl: 'img2.jpg' },
+]
 
 export const productDetailFixture: ProductDetail = {
   id: 'abc123',

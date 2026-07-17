@@ -25,7 +25,7 @@ pnpm test         # lanzamiento de tests (Vitest + Testing Library)
 pnpm lint         # comprobación de código (ESLint)
 ```
 
-También funcionan con `npm run <script>` si se prefiere npm.
+Los scripts también funcionan con `npm run <script>`, pero el hook pre-commit ejecuta `pnpm`, así que para desarrollar y commitear se necesita pnpm.
 
 ## Stack y decisiones técnicas
 
@@ -35,7 +35,7 @@ También funcionan con `npm run <script>` si se prefiere npm.
 - **Vitest + React Testing Library** — tests unitarios y de componentes.
 - **ESLint** (flat config) con las reglas recomendadas de React Hooks.
 - **pnpm** — gestor de paquetes: instalación estricta (evita dependencias fantasma) y bloqueo por defecto de scripts de instalación de terceros.
-- **husky** — hook pre-commit que ejecuta `lint` y `test`, garantizando que cada commit deja la rama en verde.
+- **husky** — hook pre-commit que ejecuta `lint`, `typecheck` y `test`, garantizando que cada commit deja la rama en verde.
 
 ## API
 
@@ -46,6 +46,11 @@ La aplicación se integra con el API de la prueba: `https://itx-frontend-test.on
 - `POST /api/cart` — añade un producto a la cesta (`{ id, colorCode, storageCode }` → `{ count }`).
 
 Las respuestas del API se cachean en cliente con una **expiración de 1 hora**; pasado ese tiempo se revalida la información.
+
+Notas sobre el API de la prueba:
+
+- `POST /api/cart` responde siempre `{ count: 1 }` independientemente del estado de la cesta, así que la aplicación trata la respuesta como **incremento** y acumula el contador en cliente (persistido en `localStorage`).
+- Los campos `displayResolution` y `displaySize` llegan intercambiados (las pulgadas en `displayResolution`, los píxeles en `displaySize`), y algunos specs pueden llegar como string o como array; los tipos y el formateo lo contemplan.
 
 ## Flujo de trabajo
 

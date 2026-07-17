@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { addToCart } from '../services/api'
 import { useCart } from '../context/cart'
 import type { ProductDetail, ProductOption } from '../types'
+import Card from './Card'
 
 type Status = 'idle' | 'adding' | 'added' | 'error'
 
 interface OptionSelectProps {
   label: string
   options: ProductOption[]
-  value: number | undefined
+  value: number
   onChange: (code: number) => void
 }
 
@@ -35,17 +36,18 @@ export default function ProductActions({ product }: { product: ProductDetail }) 
   const { colors, storages } = product.options
   // Selección por defecto: la primera opción disponible (requisito cuando
   // solo existe una, y un valor inicial razonable en el resto de casos).
-  const [colorCode, setColorCode] = useState<number | undefined>(colors[0]?.code)
-  const [storageCode, setStorageCode] = useState<number | undefined>(storages[0]?.code)
+  const [colorCode, setColorCode] = useState(colors[0]?.code ?? -1)
+  const [storageCode, setStorageCode] = useState(storages[0]?.code ?? -1)
   const [status, setStatus] = useState<Status>('idle')
-  const { updateCount } = useCart()
+  const { addToCount } = useCart()
+
+  const unavailable = colors.length === 0 || storages.length === 0
 
   async function handleAdd() {
-    if (colorCode === undefined || storageCode === undefined) return
     setStatus('adding')
     try {
       const { count } = await addToCart({ id: product.id, colorCode, storageCode })
-      updateCount(count)
+      addToCount(count)
       setStatus('added')
     } catch {
       setStatus('error')
@@ -53,7 +55,7 @@ export default function ProductActions({ product }: { product: ProductDetail }) 
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6">
+    <Card as="section" className="p-6">
       <h2 className="text-lg font-semibold">Opciones</h2>
       <div className="mt-4 flex flex-col gap-4 sm:flex-row">
         <OptionSelect
@@ -68,9 +70,13 @@ export default function ProductActions({ product }: { product: ProductDetail }) 
         type="button"
         className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60"
         onClick={handleAdd}
-        disabled={status === 'adding'}
+        disabled={status === 'adding' || unavailable}
       >
-        {status === 'adding' ? 'Añadiendo…' : 'Añadir a la cesta'}
+        {unavailable
+          ? 'Producto no disponible'
+          : status === 'adding'
+            ? 'Añadiendo…'
+            : 'Añadir a la cesta'}
       </button>
       {status === 'added' && (
         <p className="mt-3 text-sm text-green-700" role="status">
@@ -82,6 +88,6 @@ export default function ProductActions({ product }: { product: ProductDetail }) 
           No se pudo añadir el producto. Inténtalo de nuevo.
         </p>
       )}
-    </section>
+    </Card>
   )
 }

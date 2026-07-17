@@ -35,6 +35,16 @@ describe('api', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('no duplica peticiones concurrentes al mismo path', async () => {
+    fetchMock.mockResolvedValue(okResponse([{ id: '1' }]))
+
+    const [first, second] = await Promise.all([getProducts(), getProducts()])
+
+    expect(first).toEqual([{ id: '1' }])
+    expect(second).toEqual([{ id: '1' }])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('getProductById pide el detalle y lo cachea por id', async () => {
     fetchMock.mockResolvedValue(okResponse({ id: 'abc', brand: 'Acer' }))
 

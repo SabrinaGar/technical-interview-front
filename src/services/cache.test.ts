@@ -44,4 +44,10 @@ describe('cache', () => {
     expect(getCached('clave')).toBeNull()
     expect(localStorage.getItem('mobile-shop:clave')).toBeNull()
   })
+
+  it('descarta entradas con JSON válido pero sin la forma esperada', () => {
+    localStorage.setItem('mobile-shop:clave', '{}')
+    expect(getCached('clave')).toBeNull()
+    expect(localStorage.getItem('mobile-shop:clave')).toBeNull()
+  })
 })
