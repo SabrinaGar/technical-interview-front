@@ -2,7 +2,6 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import Header from './components/Header'
 import ProductListPage from './pages/ProductListPage'
 import ProductDetailPage from './pages/ProductDetailPage'
-import './App.css'
 
 function App() {
   return (

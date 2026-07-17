@@ -3,7 +3,6 @@ import { getProducts } from '../services/api'
 import type { Product } from '../types'
 import SearchBar from '../components/SearchBar'
 import ProductItem from '../components/ProductItem'
-import './ProductListPage.css'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -34,28 +33,28 @@ export default function ProductListPage() {
   )
 
   return (
-    <main className="plp">
-      <div className="plp__toolbar">
+    <main className="mx-auto max-w-6xl p-6">
+      <div className="mb-6 flex justify-end">
         <SearchBar value={query} onChange={setQuery} />
       </div>
 
-      {status === 'loading' && <p className="plp__message">Cargando productos…</p>}
+      {status === 'loading' && <p className="text-slate-500">Cargando productos…</p>}
       {status === 'error' && (
-        <p className="plp__message" role="alert">
+        <p className="text-slate-500" role="alert">
           No se pudieron cargar los productos. Inténtalo de nuevo más tarde.
         </p>
       )}
       {status === 'ready' &&
         (visibleProducts.length > 0 ? (
-          <ul className="plp__grid">
+          <ul className="grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {visibleProducts.map((product) => (
-              <li key={product.id}>
+              <li key={product.id} className="flex">
                 <ProductItem product={product} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="plp__message">No hay productos que coincidan con «{query}».</p>
+          <p className="text-slate-500">No hay productos que coincidan con «{query}».</p>
         ))}
     </main>
   )
