@@ -30,6 +30,8 @@ También funcionan con `npm run <script>` si se prefiere npm.
 ## Stack y decisiones técnicas
 
 - **React 19 + Vite 8** — SPA con enrutado en cliente (sin SSR).
+- **TypeScript** (strict) — tipado del dominio y de los servicios.
+- **Tailwind CSS 4** — estilos utility-first, sin CSS de componentes.
 - **Vitest + React Testing Library** — tests unitarios y de componentes.
 - **ESLint** (flat config) con las reglas recomendadas de React Hooks.
 - **pnpm** — gestor de paquetes: instalación estricta (evita dependencias fantasma) y bloqueo por defecto de scripts de instalación de terceros.
