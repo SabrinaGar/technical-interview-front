@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { addToCart } from '../services/api'
+import { useCart } from '../context/cart'
 import type { ProductDetail, ProductOption } from '../types'
 
 type Status = 'idle' | 'adding' | 'added' | 'error'
@@ -37,12 +38,14 @@ export default function ProductActions({ product }: { product: ProductDetail }) 
   const [colorCode, setColorCode] = useState<number | undefined>(colors[0]?.code)
   const [storageCode, setStorageCode] = useState<number | undefined>(storages[0]?.code)
   const [status, setStatus] = useState<Status>('idle')
+  const { updateCount } = useCart()
 
   async function handleAdd() {
     if (colorCode === undefined || storageCode === undefined) return
     setStatus('adding')
     try {
-      await addToCart({ id: product.id, colorCode, storageCode })
+      const { count } = await addToCart({ id: product.id, colorCode, storageCode })
+      updateCount(count)
       setStatus('added')
     } catch {
       setStatus('error')

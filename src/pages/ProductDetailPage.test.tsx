@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
+import CartProvider from '../context/CartProvider'
 import ProductDetailPage from './ProductDetailPage'
 import { getProductById } from '../services/api'
 import { productDetailFixture } from '../test/fixtures'
@@ -8,11 +9,13 @@ vi.mock('../services/api')
 
 function renderPage(id = 'abc123') {
   return render(
-    <MemoryRouter initialEntries={[`/product/${id}`]}>
-      <Routes>
-        <Route path="/product/:id" element={<ProductDetailPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <CartProvider>
+      <MemoryRouter initialEntries={[`/product/${id}`]}>
+        <Routes>
+          <Route path="/product/:id" element={<ProductDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    </CartProvider>,
   )
 }
 

@@ -1,16 +1,23 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import CartProvider from '../context/CartProvider'
 import Header from './Header'
 
 function renderAt(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Header />
-    </MemoryRouter>,
+    <CartProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Header />
+      </MemoryRouter>
+    </CartProvider>,
   )
 }
 
 describe('Header', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
   it('muestra el título como enlace a la vista principal', () => {
     renderAt('/')
     const title = screen.getByRole('link', { name: 'Mobile Shop' })
@@ -31,5 +38,11 @@ describe('Header', () => {
   it('muestra el contador de artículos de la cesta', () => {
     renderAt('/')
     expect(screen.getByLabelText('artículos en la cesta')).toHaveTextContent('0')
+  })
+
+  it('muestra el contador persistido de la cesta', () => {
+    localStorage.setItem('mobile-shop:cart-count', '3')
+    renderAt('/')
+    expect(screen.getByLabelText('artículos en la cesta')).toHaveTextContent('3')
   })
 })
