@@ -1,17 +1,7 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
-import CartProvider from '../context/CartProvider'
+import { screen } from '@testing-library/react'
+import { CART_COUNT_STORAGE_KEY } from '../context/cart'
+import { renderWithProviders } from '../test/render'
 import Header from './Header'
-
-function renderAt(path: string) {
-  return render(
-    <CartProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <Header />
-      </MemoryRouter>
-    </CartProvider>,
-  )
-}
 
 describe('Header', () => {
   beforeEach(() => {
@@ -19,30 +9,30 @@ describe('Header', () => {
   })
 
   it('muestra el título como enlace a la vista principal', () => {
-    renderAt('/')
+    renderWithProviders(<Header />)
     const title = screen.getByRole('link', { name: 'Mobile Shop' })
     expect(title).toHaveAttribute('href', '/')
   })
 
   it('muestra el breadcrumb de inicio en la PLP', () => {
-    renderAt('/')
+    renderWithProviders(<Header />)
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument()
     expect(screen.queryByText('Detalle del producto')).not.toBeInTheDocument()
   })
 
   it('añade el breadcrumb de detalle en la PDP', () => {
-    renderAt('/product/abc123')
+    renderWithProviders(<Header />, { route: '/product/abc123' })
     expect(screen.getByText('Detalle del producto')).toBeInTheDocument()
   })
 
-  it('muestra el contador de artículos de la cesta', () => {
-    renderAt('/')
-    expect(screen.getByLabelText('artículos en la cesta')).toHaveTextContent('0')
+  it('anuncia el contador de artículos de la cesta', () => {
+    renderWithProviders(<Header />)
+    expect(screen.getByRole('status')).toHaveTextContent('Artículos en la cesta: 0')
   })
 
   it('muestra el contador persistido de la cesta', () => {
-    localStorage.setItem('mobile-shop:cart-count', '3')
-    renderAt('/')
-    expect(screen.getByLabelText('artículos en la cesta')).toHaveTextContent('3')
+    localStorage.setItem(CART_COUNT_STORAGE_KEY, '3')
+    renderWithProviders(<Header />)
+    expect(screen.getByRole('status')).toHaveTextContent('Artículos en la cesta: 3')
   })
 })

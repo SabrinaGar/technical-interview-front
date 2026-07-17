@@ -1,23 +1,26 @@
-import { render, screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
-import CartProvider from '../context/CartProvider'
+import { CART_COUNT_STORAGE_KEY } from '../context/cart'
+import { renderWithProviders } from '../test/render'
+import { productDetailFixture } from '../test/fixtures'
+import { addToCart } from '../services/api'
 import Header from './Header'
 import ProductActions from './ProductActions'
-import { addToCart } from '../services/api'
-import { productDetailFixture } from '../test/fixtures'
+import type { ProductDetail } from '../types'
 
 vi.mock('../services/api')
 
-function renderActions() {
-  return render(
-    <CartProvider>
-      <MemoryRouter>
-        <Header />
-        <ProductActions product={productDetailFixture} />
-      </MemoryRouter>
-    </CartProvider>,
+function renderActions(product: ProductDetail = productDetailFixture) {
+  return renderWithProviders(
+    <>
+      <Header />
+      <ProductActions product={product} />
+    </>,
   )
+}
+
+function headerCounter() {
+  return within(screen.getByRole('banner')).getByRole('status')
 }
 
 describe('ProductActions', () => {
@@ -48,18 +51,29 @@ describe('ProductActions', () => {
     await userEvent.click(screen.getByRole('button', { name: /añadir a la cesta/i }))
 
     expect(addToCart).toHaveBeenCalledWith({ id: 'abc123', colorCode: 1000, storageCode: 2001 })
-    expect(await screen.findByRole('status')).toHaveTextContent(/añadido a la cesta/i)
+    expect(await screen.findByText(/añadido a la cesta/i)).toBeInTheDocument()
   })
 
-  it('actualiza el contador del header con la respuesta del API y lo persiste', async () => {
-    vi.mocked(addToCart).mockResolvedValue({ count: 3 })
+  it('acumula el contador del header con cada añadido y lo persiste', async () => {
     renderActions()
+    const button = screen.getByRole('button', { name: /añadir a la cesta/i })
 
-    await userEvent.click(screen.getByRole('button', { name: /añadir a la cesta/i }))
+    await userEvent.click(button)
+    await screen.findByText(/añadido a la cesta/i)
+    expect(headerCounter()).toHaveTextContent('Artículos en la cesta: 1')
 
-    await screen.findByRole('status')
-    expect(screen.getByLabelText('artículos en la cesta')).toHaveTextContent('3')
-    expect(localStorage.getItem('mobile-shop:cart-count')).toBe('3')
+    await userEvent.click(button)
+    await waitFor(() => expect(headerCounter()).toHaveTextContent('Artículos en la cesta: 2'))
+    expect(localStorage.getItem(CART_COUNT_STORAGE_KEY)).toBe('2')
+  })
+
+  it('deshabilita el botón cuando el producto no tiene opciones', () => {
+    renderActions({
+      ...productDetailFixture,
+      options: { colors: [], storages: [] },
+    })
+
+    expect(screen.getByRole('button', { name: /producto no disponible/i })).toBeDisabled()
   })
 
   it('muestra un error si el API de la cesta falla', async () => {
@@ -69,6 +83,6 @@ describe('ProductActions', () => {
     await userEvent.click(screen.getByRole('button', { name: /añadir a la cesta/i }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/no se pudo añadir/i)
-    expect(screen.getByLabelText('artículos en la cesta')).toHaveTextContent('0')
+    expect(headerCounter()).toHaveTextContent('Artículos en la cesta: 0')
   })
 })

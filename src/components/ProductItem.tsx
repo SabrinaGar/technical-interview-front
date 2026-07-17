@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { Product } from '../types'
+import { formatPrice } from '../utils/format'
 
 export default function ProductItem({ product }: { product: Product }) {
   return (
@@ -18,7 +19,7 @@ export default function ProductItem({ product }: { product: Product }) {
       <p className="text-[0.8125rem] tracking-wide text-slate-500 uppercase">{product.brand}</p>
       <h2 className="mt-0.5 mb-2 text-base font-semibold">{product.model}</h2>
       <p className="mt-auto text-[1.0625rem] font-bold">
-        {product.price ? `${product.price} €` : 'Precio no disponible'}
+        {formatPrice(product.price) ?? 'Precio no disponible'}
       </p>
     </Link>
   )

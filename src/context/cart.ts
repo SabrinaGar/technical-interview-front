@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react'
 
+export const CART_COUNT_STORAGE_KEY = 'mobile-shop:cart-count'
+
 export interface CartState {
   count: number
-  updateCount: (count: number) => void
+  addToCount: (delta: number) => void
 }
 
 export const CartContext = createContext<CartState | null>(null)

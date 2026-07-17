@@ -1,19 +1,18 @@
 import { Fragment } from 'react'
 import type { ProductDetail } from '../types'
-
-function formatSpec(value: string | string[] | undefined): string {
-  const text = Array.isArray(value) ? value.filter(Boolean).join(', ') : value
-  return text?.trim() ? text : '—'
-}
+import { formatPrice, formatSpec } from '../utils/format'
+import Card from './Card'
 
 export default function ProductDescription({ product }: { product: ProductDetail }) {
   const specs: Array<[string, string | string[] | undefined]> = [
     ['Marca', product.brand],
     ['Modelo', product.model],
-    ['Precio', product.price ? `${product.price} €` : undefined],
+    ['Precio', formatPrice(product.price)],
     ['CPU', product.cpu],
     ['RAM', product.ram],
     ['Sistema operativo', product.os],
+    // El API trae displayResolution/displaySize intercambiados (ver types.ts):
+    // los píxeles están en displaySize y las pulgadas en displayResolution.
     ['Resolución de pantalla', product.displaySize],
     ['Pantalla', product.displayResolution],
     ['Batería', product.battery],
@@ -24,7 +23,7 @@ export default function ProductDescription({ product }: { product: ProductDetail
   ]
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6">
+    <Card as="section" className="p-6">
       <h1 className="text-2xl font-bold">
         {product.brand} {product.model}
       </h1>
@@ -36,6 +35,6 @@ export default function ProductDescription({ product }: { product: ProductDetail
           </Fragment>
         ))}
       </dl>
-    </section>
+    </Card>
   )
 }

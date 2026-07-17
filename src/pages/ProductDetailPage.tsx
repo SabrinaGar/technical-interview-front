@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 import { getProductById } from '../services/api'
-import type { ProductDetail } from '../types'
+import { useFetch } from '../hooks/useFetch'
 import ProductImage from '../components/ProductImage'
 import ProductDescription from '../components/ProductDescription'
 import ProductActions from '../components/ProductActions'
-
-type Status = 'loading' | 'ready' | 'error'
 
 function SkeletonDetail() {
   return (
@@ -32,27 +30,14 @@ function SkeletonDetail() {
 }
 
 export default function ProductDetailPage() {
-  const { id } = useParams()
-  const [product, setProduct] = useState<ProductDetail | null>(null)
-  const [status, setStatus] = useState<Status>('loading')
+  const { id = '' } = useParams()
+  const product = useFetch(() => getProductById(id), id)
 
   useEffect(() => {
-    if (!id) return
-    let cancelled = false
-    getProductById(id)
-      .then((data) => {
-        if (cancelled) return
-        setProduct(data)
-        setStatus('ready')
-        document.title = `${data.brand} ${data.model} — Mobile Shop`
-      })
-      .catch(() => {
-        if (!cancelled) setStatus('error')
-      })
-    return () => {
-      cancelled = true
+    if (product.status === 'ready') {
+      document.title = `${product.data.brand} ${product.data.model} — Mobile Shop`
     }
-  }, [id])
+  }, [product])
 
   return (
     <main className="mx-auto max-w-6xl p-6">
@@ -63,18 +48,25 @@ export default function ProductDetailPage() {
         ← Volver al listado
       </Link>
 
-      {status === 'loading' && <SkeletonDetail />}
-      {status === 'error' && (
+      {product.status === 'loading' && (
+        <>
+          <p className="sr-only" role="status">
+            Cargando producto…
+          </p>
+          <SkeletonDetail />
+        </>
+      )}
+      {product.status === 'error' && (
         <p className="mt-4 text-slate-500" role="alert">
           No se pudo cargar el producto. Inténtalo de nuevo más tarde.
         </p>
       )}
-      {status === 'ready' && product && (
+      {product.status === 'ready' && (
         <div className="mt-6 grid items-start gap-8 md:grid-cols-2">
-          <ProductImage product={product} />
+          <ProductImage product={product.data} />
           <div className="flex flex-col gap-6">
-            <ProductDescription product={product} />
-            <ProductActions product={product} />
+            <ProductDescription product={product.data} />
+            <ProductActions key={product.data.id} product={product.data} />
           </div>
         </div>
       )}

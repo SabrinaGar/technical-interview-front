@@ -7,7 +7,7 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
   return (
     <div className="relative w-full max-w-xs">
       <svg
-        className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+        className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -20,7 +20,7 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
       </svg>
       <input
         type="search"
-        className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-[0.9375rem] focus:border-transparent focus:outline-2 focus:outline-offset-1 focus:outline-blue-600"
+        className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-[0.9375rem] placeholder:text-slate-500 focus:border-transparent focus:outline-2 focus:outline-offset-1 focus:outline-blue-600"
         placeholder="Buscar por marca o modelo…"
         aria-label="Buscar productos"
         value={value}

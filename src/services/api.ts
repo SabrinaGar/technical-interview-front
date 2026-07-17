@@ -8,17 +8,32 @@ async function fetchJson<T>(path: string, options?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new Error(`Error ${response.status} al llamar a ${path}`)
   }
-  return response.json() as Promise<T>
+  return response.json()
 }
+
+// Peticiones GET en curso, para no duplicar fetches del mismo path
+// (p. ej. los efectos dobles de StrictMode en desarrollo).
+const inFlight = new Map<string, Promise<unknown>>()
 
 // GET con caché en cliente: sirve la copia local mientras no haya expirado
 // (1 hora) y solo entonces revalida contra el API.
-async function cachedGet<T>(path: string): Promise<T> {
+function cachedGet<T>(path: string): Promise<T> {
   const cached = getCached<T>(path)
-  if (cached !== null) return cached
-  const data = await fetchJson<T>(path)
-  setCached(path, data)
-  return data
+  if (cached !== null) return Promise.resolve(cached)
+
+  const pending = inFlight.get(path)
+  if (pending) return pending as Promise<T>
+
+  const request = fetchJson<T>(path)
+    .then((data) => {
+      setCached(path, data)
+      return data
+    })
+    .finally(() => {
+      inFlight.delete(path)
+    })
+  inFlight.set(path, request)
+  return request
 }
 
 export function getProducts(): Promise<Product[]> {

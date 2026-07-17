@@ -31,8 +31,11 @@ export default function Header() {
           </ol>
         </nav>
       </div>
-      <span className="relative inline-flex" aria-label="artículos en la cesta">
+      {/* role="status" (live region) para que los lectores de pantalla
+          anuncien los cambios del contador al añadir a la cesta. */}
+      <span className="relative inline-flex" role="status">
         <CartIcon />
+        <span className="sr-only">Artículos en la cesta: </span>
         <span className="absolute -top-1.5 -right-2 min-w-5 rounded-full bg-blue-600 px-1 text-center text-xs leading-5 font-semibold text-white">
           {count}
         </span>
