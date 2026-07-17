@@ -1,7 +1,9 @@
 import { Link, useLocation } from 'react-router'
+import { useCart } from '../context/cart'
 
 export default function Header() {
   const { pathname } = useLocation()
+  const { count } = useCart()
   const isDetail = pathname.startsWith('/product/')
 
   return (
@@ -26,7 +28,7 @@ export default function Header() {
         </nav>
       </div>
       <span className="text-base" aria-label="artículos en la cesta">
-        🛒 <span className="font-semibold">0</span>
+        🛒 <span className="font-semibold">{count}</span>
       </span>
     </header>
   )
